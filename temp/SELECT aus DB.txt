@@ -1,0 +1,13 @@
+SELECT 
+  c.id,
+  c.title,
+  c.alias,
+  c.introtext,
+  c.fulltext,
+  c.created,
+  c.metadesc,
+  cat.title AS category,
+  cat.alias AS category_alias
+FROM tg036_content c
+LEFT JOIN tg036_categories cat ON c.catid = cat.id
+WHERE c.state = 1;

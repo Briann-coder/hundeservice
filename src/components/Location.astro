@@ -1,0 +1,30 @@
+﻿---
+const mapUrl = 'https://www.openstreetmap.org/?mlat=53.685069&mlon=10.339042#map=16/53.685069/10.339042';
+const embedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=10.303%2C53.669%2C10.375%2C53.701&layer=mapnik&marker=53.685069%2C10.339042';
+---
+<section class="location" aria-label="Anfahrt">
+  <div class="container">
+    <h2>Sie finden uns hier</h2>
+    <address>Hauptstr. 72, 22965 Todendorf</address>
+    <div class="map" data-map-url={embedUrl}>
+      <a href={mapUrl}>Auf OpenStreetMap ansehen</a>
+      <button type="button" hidden>Karte laden</button>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.map').forEach((map) => {
+    const button = map.querySelector('button');
+    const url = map.dataset.mapUrl;
+    if (!button || !url) return;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'OpenStreetMap – Hundeservice Todendorf';
+      frame.src = url;
+      button.replaceWith(frame);
+      frame.tabIndex = 0;
+      frame.focus();
+    }, { once: true });
+  });
+</script>

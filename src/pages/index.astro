@@ -1,11 +1,46 @@
----
-import Welcome from '../components/Welcome.astro';
+﻿---
+import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import Location from '../components/Location.astro';
+import Slideshow from '../components/Slideshow.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const welcome = await getEntry('posts', 'willkommen-beim-hundeservice-todendorf');
+const philosophy = await getEntry('posts', 'philosophie'); 
+const { Content: WelcomeContent } = await render(welcome!);
+const { Content: PhilosophyContent } = await render(philosophy!);
 ---
-
-<Layout>
-	<Welcome />
+<Layout title="Home">
+  <Slideshow />
+  <section class="section container">
+    <h1 class="section-title">{welcome?.data.title}</h1>
+    <div class="welcome prose"><WelcomeContent /></div>
+  </section>
+  <section class="section philosophy">
+    <div class="container portrait-layout">
+      <figure>
+        <img src="/images/Foto2.JPG" alt="Sandra Maack" width="320" height="340" loading="lazy" />
+        <figcaption>Sandra Maack</figcaption>
+      </figure>
+      <div class="prose">
+        <h2>{philosophy?.data.title}</h2>
+        <PhilosophyContent />
+      </div>
+    </div>
+  </section>
+  <Location />
+  <section class="section testimonials">
+    <div class="container">
+      <h2 class="section-title">Was meine Kunden sagen</h2>
+      <div class="testimonials-grid">
+        <figure>
+          <p>Silvia kommt seit Jahren mit Bailey zu Sandra. Sie schätzt die herzliche und fachkundige Betreuung.</p>
+          <figcaption>Silvia</figcaption>
+        </figure>
+        <figure>
+          <p>Sabine gefällt, dass die Hunde auf der eingezäunten Wiese Gesellschaft haben und nach Lust und Laune spielen können.</p>
+          <figcaption>Sabine</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
 </Layout>

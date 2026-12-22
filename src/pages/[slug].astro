@@ -1,0 +1,49 @@
+﻿---
+import { analyticsId } from '../analytics';
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Location from '../components/Location.astro';
+
+export async function getStaticPaths() {
+  const pages = [
+    { slug: 'leistungen', ids: ['leistungen', 'preise'] },
+    { slug: 'über-mich', ids: ['zu-meiner-person'] },
+    { slug: 'kontakt', ids: ['mail'] },
+    { slug: 'impressum', ids: ['impressum'] },
+    { slug: 'datenschutzerklaerung', ids: ['datenschutzerklaerung'] },
+  ];
+  return Promise.all(pages.map(async ({ slug, ids }) => ({
+    params: { slug },
+    props: { entries: await Promise.all(ids.map(async (id) => {
+      const entry = await getEntry('posts', id);
+      if (!entry) throw new Error(`Fehlender Inhalt: ${id}`);
+      return entry;
+    })) },
+  })));
+}
+
+const { entries } = Astro.props;
+const sections = await Promise.all(entries.map(async (entry) => ({
+  ...entry,
+  ...(await render(entry)),
+})));
+const title = Astro.params.slug === 'über-mich' ? 'Über mich' : sections[0].data.title;
+---
+<Layout title={title}>
+  <div class="section container prose">
+    {sections.map(({ id, data, Content }, index) => (
+      <section id={id} class="article-section">
+        {index === 0 ? <h1 class="section-title">{data.title}</h1> : <h2 class="section-title">{data.title}</h2>}
+        {id === 'datenschutzerklaerung' && (
+          <p>
+            <strong>Google Analytics 4 ist {analyticsId ? 'nur mit Ihrer Einwilligung aktiv' : 'derzeit deaktiviert'}.</strong>{' '}
+            <a href="#statistik">Details zur Webanalyse und zum Widerruf</a>
+          </p>
+        )}
+        <Content />
+      </section>
+    ))}
+  </div>
+  {Astro.params.slug === 'kontakt' && <Location />}
+</Layout>
+

@@ -1,0 +1,21 @@
+﻿---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const entries = await getCollection('posts', ({ data }) => data.category === 'News');
+const news = await Promise.all(entries
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id))
+  .map(async (entry) => ({ ...entry, ...(await render(entry)) })));
+---
+<Layout title="News">
+  <div class="section container prose">
+    <h1 class="section-title">News</h1>
+    {news.map(({ id, data, Content }) => (
+      <article id={id} class="article-section">
+        <h2 class="section-title">{data.title}</h2>
+        <Content />
+        {id === 'osterfeuer-2019' && <p><a href="/galerie#osterfeuer-2019">Fotos vom Osterfeuer ansehen</a></p>}
+      </article>
+    ))}
+  </div>
+</Layout>

@@ -1,0 +1,115 @@
+﻿---
+import Layout from '../layouts/Layout.astro';
+
+const gallery = [
+  'p1090295.jpg', 'p1090336.jpg', 'p1090384.jpg', 'p1090385.jpg',
+  'P1090488.JPG', 'p1090498.jpg', 'p1090500.jpg', 'p1090509.jpg',
+  'p1090717.jpg', 'p1090737.jpg', 'p1090839.jpg', 'P1000098.JPG',
+  '0F695876-E5CB-4E6A-AE6F-84B733E16563.jpeg', 'E45AB333-FF50-4F14-91FE-F19391A9998C.jpeg',
+];
+const easter = [
+  '57449540_2165406406869097_4770446400737509376_n.jpg',
+  '57591602_2165535426856195_2353594004639055872_n.jpg',
+];
+---
+<Layout title="Galerie">
+  <div class="section container">
+    <h1 class="section-title">Galerie</h1>
+    <ul class="gallery">
+      {gallery.map((file, index) => (
+        <li><a href={`/images/${file}`}><img src={`/images/${file}`} alt={`Foto ${index + 1} aus der Galerie öffnen`} width="320" height="240" loading="lazy" /></a></li>
+      ))}
+    </ul>
+    <section id="osterfeuer-2019" class="article-section">
+      <h2 class="section-title">Osterfeuer 2019</h2>
+      <ul class="gallery">
+        {easter.map((file, index) => (
+          <li><a href={`/images/${file}`}><img src={`/images/${file}`} alt={`Foto ${index + 1} vom Osterfeuer öffnen`} width="320" height="240" loading="lazy" /></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+  <dialog class="photo-viewer" aria-label="Foto in Großansicht">
+    <form method="dialog">
+      <button type="submit" autofocus>Schließen</button>
+    </form>
+    <img alt="" />
+    <div class="photo-controls">
+      <button type="button" data-step="-1">Zurück</button>
+      <span role="status"></span>
+      <button type="button" data-step="1">Weiter</button>
+    </div>
+  </dialog>
+</Layout>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.photo-viewer')!;
+  const photo = viewer.querySelector('img')!;
+  const status = viewer.querySelector('[role="status"]')!;
+  let links: HTMLAnchorElement[] = [];
+  let index = 0;
+
+  function showPhoto(next: number) {
+    index = (next + links.length) % links.length;
+    photo.src = links[index].href;
+    photo.alt = links[index].querySelector('img')!.alt.replace(/ öffnen$/, '');
+    status.textContent = `${index + 1} / ${links.length}`;
+  }
+
+  document.querySelectorAll('.gallery').forEach((gallery) => {
+    const group = Array.from(gallery.querySelectorAll('a'));
+    group.forEach((link, selected) => {
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        links = group;
+        showPhoto(selected);
+        viewer.showModal();
+      });
+    });
+  });
+
+  viewer.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+    button.addEventListener('click', () => showPhoto(index + Number(button.dataset.step)));
+  });
+
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showPhoto(index + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+</script>
+
+<style>
+  .photo-viewer {
+    width: min(94vw, 75rem);
+    max-height: 94dvh;
+    padding: .75rem;
+    border: 0;
+    color: white;
+    background: #25211e;
+  }
+  .photo-viewer::backdrop { background: rgb(0 0 0 / .8); }
+  .photo-viewer form { display: flex; justify-content: end; margin-bottom: .5rem; }
+  .photo-viewer img {
+    display: block;
+    width: 100%;
+    height: min(68dvh, 60rem);
+    object-fit: contain;
+  }
+  .photo-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: .5rem;
+  }
+  .photo-viewer button {
+    min-height: 44px;
+    padding-inline: .75rem;
+    border: 1px solid #aa9f94;
+    color: inherit;
+    background: transparent;
+  }
+  .photo-viewer button:focus-visible { outline-color: white; }
+</style>

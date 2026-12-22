@@ -1,0 +1,36 @@
+﻿---
+const slides = [
+  '/images/slider_01.jpg',
+  '/images/slider_03.jpg',
+  '/images/slider_02.jpg',
+];
+---
+<section class="slideshow" aria-label="Bilder vom Hundeservice">
+  {slides.map((src, index) => (
+    <img src={src} width="1280" height="376" alt="" hidden={index !== 0} />
+  ))}
+  <div class="slide-controls" hidden>
+    {slides.map((_, index) => (
+      <button type="button" aria-label={`Bild ${index + 1} anzeigen`} aria-pressed={index === 0 ? 'true' : 'false'} />
+    ))}
+  </div>
+</section>
+<script>
+  const slideshow = document.querySelector('.slideshow');
+  const controls = slideshow?.querySelector<HTMLElement>('.slide-controls');
+
+  if (slideshow && controls) {
+    const images = slideshow.querySelectorAll('img');
+    const buttons = controls.querySelectorAll('button');
+    controls.hidden = false;
+
+    buttons.forEach((button, selected) => {
+      button.addEventListener('click', () => {
+        images.forEach((image, index) => {
+          image.hidden = index !== selected;
+          buttons[index].setAttribute('aria-pressed', String(index === selected));
+        });
+      });
+    });
+  }
+</script>

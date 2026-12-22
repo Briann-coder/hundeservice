@@ -1,23 +1,108 @@
+﻿---
+import '../styles/global.css';
+import CookieBanner from '../components/CookieBanner.astro';
+const facebookUrl = 'https://www.facebook.com/HundeserviceTodendorf/';
+const followers = import.meta.env.PUBLIC_FACEBOOK_FOLLOWERS?.trim();
+const followerCount = followers && /^\d+$/.test(followers)
+  ? Number(followers).toLocaleString('de-DE')
+  : null;
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Liebevolle Tagesbetreuung und Urlaubspflege mit Familienanschluss für Ihren Hund in Todendorf.' } = Astro.props;
+const menu = [
+  ['Home', '/'],
+  ['Leistungen', '/leistungen'],
+  ['Über mich', '/über-mich'],
+  ['News', '/news'],
+  ['Galerie', '/galerie'],
+  ['Kontakt', '/kontakt'],
+];
+const current = decodeURI(Astro.url.pathname).replace(/\/$/, '') || '/';
+const isCurrent = (url: string) => current === url || (url !== '/' && current.startsWith(url + '/'));
+---
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title} | Hundeservice Todendorf</title>
+  </head>
+  <body id="seitenanfang">
+    <a class="brand" href="/">
+      <img src="/images/logo.png" width="550" height="135" alt="Hundeservice Todendorf" />
+    </a>
+    <header class="site-header">
+      <nav class="site-menu" aria-label="Hauptnavigation">
+        {menu.map(([label, url]) => (
+          <a href={url} aria-current={isCurrent(url) ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <div class="mobile-header">
+        <button class="menu-toggle" type="button" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="mobile-menu">
+          <span aria-hidden="true"></span>
+        </button>
+        <a href="/">Hundeservice<br />Todendorf</a>
+      </div>
+    </header>
+    <dialog id="mobile-menu" class="mobile-menu" aria-label="Hauptnavigation">
+      <form method="dialog">
+        <button type="submit" class="menu-close" aria-label="Menü schließen" autofocus>×</button>
+      </form>
+      <nav aria-label="Hauptnavigation">
+        {menu.map(([label, url]) => (
+          <a href={url} aria-current={isCurrent(url) ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </dialog>
+    <main>
+      <slot />
+    </main>
+    <button class="facebook-tab" type="button" popovertarget="facebook-panel" aria-label="Facebook – Hundeservice Todendorf">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M14 24V13h3.7l.6-4H14V6.5C14 5 14.5 4 16.4 4H19V.3A25 25 0 0 0 15.5 0C11.8 0 9.6 2.2 9.6 6.1V9H6v4h3.6v11Z"/>
+      </svg>
+    </button>
+    <aside id="facebook-panel" popover="auto" aria-label="Facebook">
+      <button type="button" popovertarget="facebook-panel" popovertargetaction="hide" aria-label="Facebook-Fenster schließen">×</button>
+      <a href={facebookUrl} target="_blank" rel="noopener noreferrer">
+        <img src="/images/p1090336.jpg" width="1600" height="1200" loading="lazy" alt="Zwei Hunde auf einer blühenden Wiese" />
+        <strong>Hundeservice Todendorf</strong>
+        {followerCount && <small>{followerCount} Follower</small>}
+        <span>Auf Facebook ansehen ↗</span>
+      </a>
+    </aside>
+    <footer>
+      <div class="container">
+        <a class="back-to-top" href="#seitenanfang">Nach oben</a>
+        <nav aria-label="Fußnavigation">
+          {menu.slice(1).map(([label, url]) => <a href={url}>{label}</a>)}
+          <a href="/impressum">Impressum</a>
+          <a href="/datenschutzerklaerung">Datenschutzerklärung</a>
+          <button id="cookie-settings" type="button" hidden>Cookie-Einstellungen</button>
+          <a href={facebookUrl}>Facebook</a>
+        </nav>
+        <p>© {new Date().getFullYear()} Hundeservice Todendorf. Alle Rechte vorbehalten.</p>
+      </div>
+    </footer>
+    <CookieBanner />
+  </body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('#mobile-menu');
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  if (menu && toggle) {
+    toggle.addEventListener('click', () => menu.showModal());
+    menu.addEventListener('click', (event) => {
+      if (event.target === menu && event.clientX > menu.getBoundingClientRect().right) menu.close();
+    });
+    matchMedia('(min-width: 768px)').addEventListener('change', ({ matches }) => {
+      if (matches && menu.open) menu.close();
+    });
+  }
+</script>

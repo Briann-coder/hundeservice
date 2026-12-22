@@ -1,0 +1,51 @@
+---
+import { analyticsId } from '../analytics';
+---
+<section id="cookie-banner" hidden data-id={analyticsId} aria-labelledby="cookie-title">
+  <div>
+    <h2 id="cookie-title" tabindex="-1">Ihre Privatsphäre</h2>
+    <p id="cookie-preview" hidden>Lokale Vorschau – Google Analytics ist deaktiviert.</p>
+    <p>Mit Ihrer Zustimmung verwenden wir Google Analytics 4{analyticsId.startsWith('GTM-') ? ' über den Google Tag Manager' : ''}. Google setzt dafür Cookies und
+      verarbeitet Nutzungsdaten, damit wir sehen, welche Seiten besucht werden.
+      Sie können die Website auch ohne Statistik nutzen und Ihre Wahl jederzeit über
+      „Cookie-Einstellungen“ ändern.</p>
+    <p id="cookie-status" hidden></p>
+    <a href="/datenschutzerklaerung#statistik">Datenschutzerklärung</a> · <a href="/impressum">Impressum</a>
+  </div>
+  <div class="actions">
+    <button type="button" id="reject-statistics">Ablehnen</button>
+    <button type="button" id="accept-statistics">Akzeptieren</button>
+  </div>
+</section>
+
+<script>
+  import '../scripts/consent';
+</script>
+
+<style>
+  #cookie-banner {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    max-height: 85dvh;
+    overflow: auto;
+    padding: 1.25rem max(1.25rem, (100% - 1030px) / 2) calc(1.25rem + env(safe-area-inset-bottom));
+    background: #faf7f3;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 24px #38241522;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+  #cookie-banner:not([hidden]) { display: flex; align-items: center; gap: 1.5rem; }
+  h2 { font-size: 1.4rem; margin-bottom: .5rem; }
+  p { margin-bottom: .5rem; }
+  #cookie-status, #cookie-preview { font-weight: bold; }
+  .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  button { background: #695747; color: white; border: 0; border-radius: .4rem; min-height: 44px; padding: .6rem .8rem; }
+  button:hover { background: #493a30; }
+  :global(#cookie-settings) { border: 0; background: transparent; padding: 0; color: #6a5646; text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 800px) {
+    #cookie-banner:not([hidden]) { display: block; }
+    .actions { margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+  }
+</style>
