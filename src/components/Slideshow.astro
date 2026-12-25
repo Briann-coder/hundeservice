@@ -1,5 +1,6 @@
 ﻿---
 const slides = [
+  '/images/slider_05.jpg',  
   '/images/slider_01.jpg',
   '/images/slider_03.jpg',
   '/images/slider_02.jpg',
@@ -24,13 +25,22 @@ const slides = [
     const buttons = controls.querySelectorAll('button');
     controls.hidden = false;
 
-    buttons.forEach((button, selected) => {
-      button.addEventListener('click', () => {
-        images.forEach((image, index) => {
-          image.hidden = index !== selected;
-          buttons[index].setAttribute('aria-pressed', String(index === selected));
-        });
+    let current = 0;
+    let timer: number;
+
+    function showSlide(selected: number) {
+      current = selected;
+      images.forEach((image, index) => {
+        image.hidden = index !== current;
+        buttons[index].setAttribute('aria-pressed', String(index === current));
       });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => showSlide((current + 1) % images.length), 3000);
+    }
+
+    buttons.forEach((button, selected) => {
+      button.addEventListener('click', () => showSlide(selected));
     });
+    showSlide(0);
   }
 </script>
